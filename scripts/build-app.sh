@@ -6,8 +6,13 @@ PROJECT_ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 cd "$PROJECT_ROOT"
 
 APP_NAME="MacAppCleaner"
+APP_VERSION="${APP_VERSION:-1.0.0}"
+APP_VERSION="${APP_VERSION#v}"
+APP_BUILD="${APP_BUILD:-${GITHUB_RUN_NUMBER:-1}}"
+DMG_FILENAME="${DMG_FILENAME:-$APP_NAME.dmg}"
 BUILD_DIR="$PROJECT_ROOT/build"
 BUNDLE_DIR="$BUILD_DIR/$APP_NAME.app"
+DMG_PATH="$BUILD_DIR/$DMG_FILENAME"
 CONTENTS_DIR="$BUNDLE_DIR/Contents"
 MACOS_DIR="$CONTENTS_DIR/MacOS"
 RESOURCES_DIR="$CONTENTS_DIR/Resources"
@@ -63,9 +68,9 @@ cat <<EOF > "$CONTENTS_DIR/Info.plist"
     <key>CFBundlePackageType</key>
     <string>APPL</string>
     <key>CFBundleShortVersionString</key>
-    <string>1.0.0</string>
+    <string>$APP_VERSION</string>
     <key>CFBundleVersion</key>
-    <string>1</string>
+    <string>$APP_BUILD</string>
     <key>LSMinimumSystemVersion</key>
     <string>14.0</string>
     <key>NSHighResolutionCapable</key>
@@ -90,9 +95,10 @@ echo "🔏 [4/5] Đang ký mã Ad-hoc với Designated Requirement ổn định.
 codesign --force --deep --sign - --identifier "com.macappcleaner.app" --requirements '=designated => identifier "com.macappcleaner.app"' "$BUNDLE_DIR"
 
 echo "💿 [5/5] Đang tạo tệp cài đặt Disk Image (.dmg) kéo thả..."
-"$PROJECT_ROOT/scripts/build-dmg.sh"
+DMG_FILENAME="$DMG_FILENAME" "$PROJECT_ROOT/scripts/build-dmg.sh"
 
 echo "✅ Hoàn tất toàn bộ quy trình đóng gói!"
 echo "👉 App Bundle: $BUNDLE_DIR"
-echo "👉 File cài đặt DMG: $PROJECT_ROOT/build/$APP_NAME.dmg"
-echo "Bạn có thể mở tệp cài đặt bằng lệnh: open \"$PROJECT_ROOT/build/$APP_NAME.dmg\""
+echo "👉 Phiên bản: v$APP_VERSION (build $APP_BUILD)"
+echo "👉 File cài đặt DMG: $DMG_PATH"
+echo "Bạn có thể mở tệp cài đặt bằng lệnh: open \"$DMG_PATH\""

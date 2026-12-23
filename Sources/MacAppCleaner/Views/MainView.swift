@@ -30,6 +30,7 @@ struct MainView: View {
     @State private var uninstallerVM = AppUninstallerViewModel()
     @State private var diskVM = DiskAnalyzerViewModel()
     @State private var libraryVM = LibraryManagerViewModel()
+    @State private var updateVM = AppUpdateViewModel()
     @State private var isShowingPermissionGuide: Bool = false
 
     private var appLogoImage: NSImage? {
@@ -59,13 +60,26 @@ struct MainView: View {
                             Text("MacAppCleaner")
                                 .font(.system(size: 13, weight: .bold))
                                 .lineLimit(1)
-                            Text("v\(Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? "1.0")")
-                                .font(.system(size: 9, weight: .semibold))
-                                .padding(.horizontal, 4)
+                            Button {
+                                updateVM.checkForUpdatesManually()
+                            } label: {
+                                HStack(spacing: 3) {
+                                    Text("v\(Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? "1.0")")
+                                        .font(.system(size: 9, weight: .semibold))
+                                    if updateVM.availableUpdate != nil {
+                                        Circle()
+                                            .fill(Color.orange)
+                                            .frame(width: 5, height: 5)
+                                    }
+                                }
+                                .padding(.horizontal, 5)
                                 .padding(.vertical, 1)
-                                .background(Color.blue.opacity(0.15))
-                                .foregroundStyle(.blue)
+                                .background(updateVM.availableUpdate != nil ? Color.orange.opacity(0.18) : Color.blue.opacity(0.15))
+                                .foregroundStyle(updateVM.availableUpdate != nil ? Color.orange : Color.blue)
                                 .clipShape(Capsule())
+                            }
+                            .buttonStyle(.plain)
+                            .help("Kiểm tra cập nhật ứng dụng")
                         }
                         Text("Dọn dẹp & Tối ưu Mac")
                             .font(.system(size: 9.5))
@@ -147,6 +161,16 @@ struct MainView: View {
                     Spacer(minLength: 0)
 
                     Button {
+                        updateVM.checkForUpdatesManually()
+                    } label: {
+                        Image(systemName: updateVM.availableUpdate != nil ? "arrow.down.circle.fill" : "arrow.down.circle")
+                            .font(.system(size: 11))
+                            .foregroundStyle(updateVM.availableUpdate != nil ? Color.accentColor : Color.secondary)
+                    }
+                    .buttonStyle(.plain)
+                    .help(updateVM.availableUpdate != nil ? "Có bản cập nhật mới — nhấn để xem" : "Kiểm tra cập nhật ứng dụng")
+
+                    Button {
                         isShowingPermissionGuide = true
                     } label: {
                         Image(systemName: "shield.checkered")
@@ -191,6 +215,12 @@ struct MainView: View {
         .background(WindowConfigurator(minSize: CGSize(width: 860, height: 560), targetSize: CGSize(width: 1080, height: 680)))
         .sheet(isPresented: $isShowingPermissionGuide) {
             PermissionGuideModal()
+        }
+        .sheet(isPresented: $updateVM.isShowingUpdateModal) {
+            UpdateModalView(viewModel: updateVM)
+        }
+        .task {
+            await updateVM.checkForUpdatesOnLaunch()
         }
     }
 }

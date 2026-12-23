@@ -5,9 +5,10 @@ PROJECT_ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 cd "$PROJECT_ROOT"
 
 APP_NAME="MacAppCleaner"
+DMG_FILENAME="${DMG_FILENAME:-$APP_NAME.dmg}"
 BUILD_DIR="$PROJECT_ROOT/build"
 BUNDLE_DIR="$BUILD_DIR/$APP_NAME.app"
-DMG_PATH="$BUILD_DIR/$APP_NAME.dmg"
+DMG_PATH="$BUILD_DIR/$DMG_FILENAME"
 DMG_STAGING="$BUILD_DIR/dmg_staging"
 
 # 1. Đảm bảo file .app đã được đóng gói
